@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hôtel & Marina — Réservations & Facturation</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Hôtel & Marina — Réservations & Facturation</h1>
+    <nav>
+      <button data-tab="dashboard" class="active">Tableau de bord</button>
+      <button data-tab="reservations">Réservations</button>
+      <button data-tab="clients">Clients</button>
+      <button data-tab="rooms">Chambres</button>
+      <button data-tab="slips">Quais</button>
+      <button data-tab="invoices">Factures</button>
+      <button data-tab="settings">Paramètres</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="dashboard" class="tab active">
+      <div class="card">
+        <h2>Vue d'ensemble</h2>
+        <div id="stats"></div>
+      </div>
+      <div class="card">
+        <h3>Actions rapides</h3>
+        <div class="row">
+          <button id="newResBtn">Nouvelle réservation</button>
+          <button id="newClientBtn">Nouveau client</button>
+          <button id="exportJSON">Exporter une sauvegarde (JSON)</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="reservations" class="tab">
+      <div class="row between">
+        <h2>Réservations</h2>
+        <button id="addReservation">Ajouter</button>
+      </div>
+      <div class="filters row">
+        <input id="resSearch" type="text" placeholder="Rechercher… (client, chambre/quai)" />
+        <select id="resType">
+          <option value="">Type</option>
+          <option value="room">Hôtel</option>
+          <option value="slip">Marina</option>
+        </select>
+        <select id="resStatus">
+          <option value="">Statut</option>
+          <option>Confirmée</option>
+          <option>Check-in</option>
+          <option>Check-out</option>
+          <option>Annulée</option>
+        </select>
+      </div>
+      <table id="resTable">
+        <thead>
+          <tr><th>Type</th><th>Ressource</th><th>Client</th><th>Arrivée</th><th>Départ</th><th>Total</th><th>Statut</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="clients" class="tab">
+      <div class="row between">
+        <h2>Clients</h2>
+        <button id="addClient">Ajouter</button>
+      </div>
+      <table id="clientsTable">
+        <thead>
+          <tr><th>Nom</th><th>Téléphone</th><th>Courriel</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="rooms" class="tab">
+      <div class="row between">
+        <h2>Chambres (24)</h2>
+        <button id="addRoom">Ajouter</button>
+      </div>
+      <table id="roomsTable">
+        <thead>
+          <tr><th>#</th><th>Type</th><th>Tarif/nuit</th><th>Statut</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="slips" class="tab">
+      <div class="row between">
+        <h2>Quais (70)</h2>
+        <button id="addSlip">Ajouter</button>
+      </div>
+      <table id="slipsTable">
+        <thead>
+          <tr><th>Code</th><th>Longueur (pi)</th><th>Tarif/jour</th><th>Statut</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="invoices" class="tab">
+      <div class="row between">
+        <h2>Factures</h2>
+        <div class="row">
+          <button id="addInvoice">Nouvelle facture</button>
+        </div>
+      </div>
+      <table id="invTable">
+        <thead>
+          <tr><th>#</th><th>Client</th><th>Date</th><th>Montant</th><th>Payée</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="settings" class="tab">
+      <h2>Paramètres</h2>
+      <form id="settingsForm" class="form">
+        <fieldset>
+          <legend>Établissement</legend>
+          <label>Nom <input name="nom" /></label>
+          <label>Adresse <input name="adresse" /></label>
+          <label>Téléphone <input name="telephone" /></label>
+          <label>Courriel <input name="courriel" /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Taxes & Devise</legend>
+          <label>TPS (%) <input name="TPS" type="number" step="0.001" /></label>
+          <label>TVQ (%) <input name="TVQ" type="number" step="0.001" /></label>
+          <label>Devise <input name="devise" /></label>
+        </fieldset>
+        <button type="submit">Enregistrer</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Titre</h3>
+        <button id="modalClose">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <template id="invoice-template">
+    <div class="invoice">
+      <header class="invoice-header">
+        <div>
+          <h2 id="inv-est-name"></h2>
+          <div id="inv-est-addr"></div>
+          <div id="inv-est-phone"></div>
+          <div id="inv-est-email"></div>
+        </div>
+        <div class="invoice-meta">
+          <div><strong>Facture</strong> <span id="inv-number"></span></div>
+          <div>Date: <span id="inv-date"></span></div>
+        </div>
+      </header>
+      <section class="invoice-party">
+        <div>
+          <div><strong>À:</strong> <span id="inv-client-name"></span></div>
+          <div id="inv-client-contact"></div>
+        </div>
+      </section>
+      <table class="invoice-lines">
+        <thead>
+          <tr><th>Description</th><th>Qté</th><th>PU</th><th>Total</th></tr>
+        </thead>
+        <tbody id="inv-lines"></tbody>
+      </table>
+      <div class="invoice-totals">
+        <div>Sous-total: <span id="inv-sub"></span></div>
+        <div>TPS: <span id="inv-tps"></span></div>
+        <div>TVQ: <span id="inv-tvq"></span></div>
+        <div class="grand">Total: <span id="inv-total"></span></div>
+      </div>
+      <div class="invoice-actions no-print">
+        <button id="printInvoice">Imprimer / PDF</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

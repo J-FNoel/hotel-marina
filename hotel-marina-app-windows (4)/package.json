@@ -1,0 +1,45 @@
+{
+  "name": "hotel-marina-reservation-facturation",
+  "version": "1.0.0",
+  "description": "Application Windows pour gestion de réservations et facturation — Hôtel (24 chambres) & Marina (70 quais).",
+  "main": "main.js",
+  "author": "ChatGPT",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder -w"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.le103.hotelmarina",
+    "productName": "Hotel & Marina",
+    "files": [
+      "main.js",
+      "preload.js",
+      "store.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "directories": {
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "HotelMarina-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "shortcutName": "Hotel & Marina",
+      "createDesktopShortcut": true
+    }
+  }
+}
